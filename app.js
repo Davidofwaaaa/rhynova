@@ -104,6 +104,9 @@
       cross: document.getElementById("color-cross").value,
       dot: document.getElementById("color-dot").value,
       paper: document.getElementById("color-bg").value,
+      randCross: document.getElementById("rand-cross").checked,
+      randDot: document.getElementById("rand-dot").checked,
+      randPaper: document.getElementById("rand-bg").checked,
       vp: vp
     };
   }
@@ -201,6 +204,20 @@
     ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
   }
 
+  function palette() {
+    var list = [];
+    LATENT[space].forEach(function (row) {
+      row.forEach(function (hex) { list.push(hex); });
+    });
+    return list;
+  }
+
+  function tone(s, x, y, on, fallback, salt) {
+    if (!on) return fallback;
+    var list = palette();
+    return list[Math.floor(hash01(x, y, s.seed + salt) * list.length)];
+  }
+
   function paint(target, s, opts) {
     var w = opts.w;
     var h = opts.h;
@@ -213,15 +230,15 @@
     var paperOn = s.bg && !s.clear;
     if (withImage) drawCover(ctx, photo, w, h);
     else if (paperOn) {
-      ctx.fillStyle = s.paper;
+      ctx.fillStyle = tone(s, 0, 0, s.randPaper, s.paper, 3);
       ctx.fillRect(0, 0, w, h);
     }
     var lay = layout(s, w, h);
     var blocked = moduleCells(s);
     var plus = plusCells(s);
     var dots = dotList(s, blocked);
-    ctx.fillStyle = s.dot;
     dots.forEach(function (d) {
+      ctx.fillStyle = tone(s, d[0], d[1], s.randDot, s.dot, 5);
       ctx.fillRect(lay.ox + d[0] * lay.cell, lay.oy + d[1] * lay.cell, lay.cell, lay.cell);
     });
     var focal = focalCenter(s);
@@ -229,10 +246,12 @@
       drawWordmark(ctx, lay.ox, lay.oy, lay.cell, focal, s.cols, s.rows);
     }
     if (s.crosses) {
-      ctx.fillStyle = s.cross;
       Object.keys(plus).forEach(function (key) {
         var p = key.split(",");
-        ctx.fillRect(lay.ox + Number(p[0]) * lay.cell, lay.oy + Number(p[1]) * lay.cell, lay.cell, lay.cell);
+        var cx = Number(p[0]);
+        var cy = Number(p[1]);
+        ctx.fillStyle = tone(s, cx, cy, s.randCross, s.cross, 7);
+        ctx.fillRect(lay.ox + cx * lay.cell, lay.oy + cy * lay.cell, lay.cell, lay.cell);
       });
     }
     if (s.grid) {
@@ -262,7 +281,8 @@
       seed: s.seed, frame: s.frame, avoid: s.avoid, grid: s.grid, crosses: s.crosses,
       dots: s.dots, bg: s.bg, clear: s.clear, wordmark: s.wordmark,
       image: document.getElementById("show-image").checked,
-      cross: s.cross, dot: s.dot, paper: s.paper, aspect: aspect
+      cross: s.cross, dot: s.dot, paper: s.paper, aspect: aspect,
+      randCross: s.randCross, randDot: s.randDot, randPaper: s.randPaper
     };
   }
 
@@ -331,6 +351,9 @@
     document.getElementById("color-cross").value = snap.cross;
     document.getElementById("color-dot").value = snap.dot;
     document.getElementById("color-bg").value = snap.paper;
+    document.getElementById("rand-cross").checked = !!snap.randCross;
+    document.getElementById("rand-dot").checked = !!snap.randDot;
+    document.getElementById("rand-bg").checked = !!snap.randPaper;
     render();
   }
 
@@ -364,7 +387,7 @@
     frameBox.style.height = s.vp.h + "px";
     var showPaper = s.bg && !s.clear;
     frameBox.classList.toggle("is-clear", !showPaper && !s.image);
-    frameBox.style.backgroundColor = showPaper ? s.paper : "";
+    frameBox.style.backgroundColor = showPaper ? tone(s, 0, 0, s.randPaper, s.paper, 3) : "";
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     var opts = {
       w: Math.round(s.vp.w * dpr),
@@ -476,7 +499,7 @@
     render();
   });
 
-  ["seed", "avoid", "show-grid", "show-crosses", "show-dots", "show-bg", "transparent", "show-word", "show-image", "color-cross", "color-dot", "color-bg"].forEach(function (id) {
+  ["seed", "avoid", "show-grid", "show-crosses", "show-dots", "show-bg", "transparent", "show-word", "show-image", "color-cross", "color-dot", "color-bg", "rand-cross", "rand-dot", "rand-bg"].forEach(function (id) {
     document.getElementById(id).addEventListener("input", function () { scrubbing = false; render(); });
     document.getElementById(id).addEventListener("change", function () { scrubbing = false; render(); });
   });
@@ -602,9 +625,9 @@
     var dots = dotList(s, blocked);
     var parts = [];
     parts.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '" shape-rendering="crispEdges">');
-    if (s.bg && !s.clear) parts.push('<rect width="100%" height="100%" fill="' + s.paper + '"/>');
+    if (s.bg && !s.clear) parts.push('<rect width="100%" height="100%" fill="' + tone(s, 0, 0, s.randPaper, s.paper, 3) + '"/>');
     dots.forEach(function (d) {
-      parts.push('<rect x="' + (d[0] * cell) + '" y="' + (d[1] * cell) + '" width="' + cell + '" height="' + cell + '" fill="' + s.dot + '"/>');
+      parts.push('<rect x="' + (d[0] * cell) + '" y="' + (d[1] * cell) + '" width="' + cell + '" height="' + cell + '" fill="' + tone(s, d[0], d[1], s.randDot, s.dot, 5) + '"/>');
     });
     if (s.wordmark) {
       var focal = focalCenter(s);
@@ -617,7 +640,9 @@
     }
     if (s.crosses) Object.keys(plus).forEach(function (key) {
       var p = key.split(",");
-      parts.push('<rect x="' + (Number(p[0]) * cell) + '" y="' + (Number(p[1]) * cell) + '" width="' + cell + '" height="' + cell + '" fill="' + s.cross + '"/>');
+      var cx = Number(p[0]);
+      var cy = Number(p[1]);
+      parts.push('<rect x="' + (cx * cell) + '" y="' + (cy * cell) + '" width="' + cell + '" height="' + cell + '" fill="' + tone(s, cx, cy, s.randCross, s.cross, 7) + '"/>');
     });
     parts.push("</svg>");
     var blob = new Blob([parts.join("")], { type: "image/svg+xml" });

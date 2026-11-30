@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rhynova</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <main class="sheet">
@@ -128,7 +128,19 @@
           <button type="button" data-target="dot">DOTS <i id="chip-dot"></i></button>
           <button type="button" data-target="paper">BACKGROUND <i id="chip-paper"></i></button>
         </div>
-        <p class="note">Pick a space, pick crosses, dots, or background, then pick a swatch.</p>
+        <label class="check" for="rand-cross">
+          <input id="rand-cross" type="checkbox">
+          <span>RANDOM CROSSES</span>
+        </label>
+        <label class="check" for="rand-dot">
+          <input id="rand-dot" type="checkbox">
+          <span>RANDOM DOTS</span>
+        </label>
+        <label class="check" for="rand-bg">
+          <input id="rand-bg" type="checkbox">
+          <span>RANDOM BACKGROUND</span>
+        </label>
+        <p class="note">Pick a swatch, or turn on random to give each cross and each dot its own color from this space. The background gets one color from the space.</p>
         <div id="swatches" class="swatches"></div>
         <input id="color-cross" type="hidden" value="#1c1b1f">
         <input id="color-dot" type="hidden" value="#0a090a">
@@ -143,7 +155,7 @@
       </aside>
     </div>
   </main>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
   <script>
     (function () {
       if (document.querySelector("#swatches button")) return;

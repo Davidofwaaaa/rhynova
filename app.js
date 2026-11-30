@@ -36,17 +36,59 @@
   var playTimer = 0;
   var keys = [];
   var scrubbing = false;
-  var MARK_CELLS = [[-21,-2],[-20,-2],[-19,-2],[-18,-2],[-17,-2],[-16,-2],[-15,-2],[-14,-2],[-10,-2],[-9,-2],[-8,-2],[-4,-2],[-3,-2],[-2,-2],[-1,-2],[2,-2],[3,-2],[4,-2],[5,-2],[6,-2],[7,-2],[8,-2],[9,-2],[10,-2],[14,-2],[15,-2],[16,-2],[17,-2],[18,-2],[8,-1],[9,-1],[10,-1],[13,-1],[14,-1],[15,-1],[16,-1],[17,-1],[18,-1],[8,0],[9,0],[10,0],[11,0],[13,0],[14,0],[15,0],[16,0],[18,0],[19,0],[8,1],[9,1],[10,1],[11,1],[12,1],[13,1],[14,1],[15,1],[18,1],[19,1],[-21,2],[-20,2],[-17,2],[-16,2],[-15,2],[-14,2],[-10,2],[-9,2],[-6,2],[-3,2],[-2,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[7,2],[8,2],[11,2],[12,2],[13,2],[14,2],[15,2],[19,2],[6,3],[12,3]];
+  var MARK_CELLS = [[-21,-2],[-20,-2],[-19,-2],[-18,-2],[-17,-2],[-16,-2],[-15,-2],[-14,-2],[-10,-2],[-9,-2],[-8,-2],[-4,-2],[-3,-2],[-2,-2],[-1,-2],[2,-2],[3,-2],[4,-2],[5,-2],[6,-2],[7,-2],[8,-2],[9,-2],[10,-2],[14,-2],[15,-2],[16,-2],[17,-2],[18,-2],[7,-1],[8,-1],[9,-1],[10,-1],[13,-1],[14,-1],[15,-1],[16,-1],[17,-1],[18,-1],[8,0],[9,0],[10,0],[11,0],[13,0],[14,0],[15,0],[16,0],[18,0],[19,0],[8,1],[9,1],[10,1],[11,1],[12,1],[13,1],[14,1],[15,1],[18,1],[19,1],[20,1],[-21,2],[-20,2],[-18,2],[-17,2],[-16,2],[-15,2],[-14,2],[-10,2],[-9,2],[-6,2],[-3,2],[-2,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[7,2],[8,2],[9,2],[11,2],[12,2],[13,2],[14,2],[15,2],[19,2],[20,2],[-21,3],[-20,3],[-16,3],[-15,3],[-14,3],[-10,3],[-9,3],[-6,3],[-3,3],[-2,3],[2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[11,3],[12,3],[13,3],[14,3],[15,3],[19,3],[20,3]];
   var MARK_INK = "#8a8484";
+  var markImage = new Image();
+  markImage.src = "wordmark.png";
+
+  function keyedMark(dw, dh) {
+    var off = document.createElement("canvas");
+    off.width = dw;
+    off.height = dh;
+    var o = off.getContext("2d");
+    o.imageSmoothingEnabled = false;
+    o.drawImage(markImage, 0, 0, dw, dh);
+    var img = o.getImageData(0, 0, dw, dh);
+    var d = img.data;
+    var i;
+    for (i = 0; i < d.length; i += 4) {
+      var sum = d[i] + d[i + 1] + d[i + 2];
+      if (d[i + 3] < 20 || sum < 80 || (d[i] > 220 && d[i + 1] > 220 && d[i + 2] > 220)) d[i + 3] = 0;
+    }
+    o.putImageData(img, 0, 0);
+    return off;
+  }
 
   function drawWordmark(ctx, originX, originY, cell, focal, cols, rows) {
-    ctx.fillStyle = MARK_INK;
-    MARK_CELLS.forEach(function (mark) {
-      var x = focal[0] + mark[0];
-      var y = focal[1] + mark[1];
-      if (x < 0 || y < 0 || x >= cols || y >= rows) return;
-      ctx.fillRect(originX + x * cell, originY + y * cell, cell, cell);
-    });
+    if (!markImage.complete || !markImage.naturalWidth) {
+      ctx.fillStyle = MARK_INK;
+      MARK_CELLS.forEach(function (mark) {
+        var x = focal[0] + mark[0];
+        var y = focal[1] + mark[1];
+        if (x < 0 || y < 0 || x >= cols || y >= rows) return;
+        ctx.fillRect(originX + x * cell, originY + y * cell, cell, cell);
+      });
+      return;
+    }
+    var plusW = 76;
+    var plusCX = 527;
+    var plusCY = 64;
+    var scale = (3 * cell) / plusW;
+    var dw = Math.round(markImage.naturalWidth * scale);
+    var dh = Math.round(markImage.naturalHeight * scale);
+    var gridW = cols * cell;
+    var gridH = rows * cell;
+    if (dw > gridW || dh > gridH) {
+      scale = Math.min(gridW / markImage.naturalWidth, gridH / markImage.naturalHeight);
+      dw = Math.round(markImage.naturalWidth * scale);
+      dh = Math.round(markImage.naturalHeight * scale);
+    }
+    var cx = originX + (focal[0] + 0.5) * cell;
+    var cy = originY + (focal[1] + 0.5) * cell;
+    var dx = Math.round(cx - plusCX * scale);
+    var dy = Math.round(cy - plusCY * scale);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(keyedMark(dw, dh), dx, dy);
   }
 
   function clamp(n, min, max) {
@@ -215,7 +257,10 @@
   function tone(s, x, y, on, fallback, salt) {
     if (!on) return fallback;
     var list = palette();
-    return list[Math.floor(hash01(x, y, s.seed + salt) * list.length)];
+    var n = list.length;
+    var i = (s.seed + x + y * 12 + salt) % n;
+    if (i < 0) i += n;
+    return list[i];
   }
 
   function paint(target, s, opts) {
@@ -815,6 +860,9 @@
     btn.disabled = false;
   });
 
+  markImage.onload = function () {
+    if (document.getElementById("show-word").checked) render();
+  };
   window.addEventListener("resize", render);
   render();
 })();

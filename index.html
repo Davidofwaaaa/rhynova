@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rhynova</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <main class="sheet">
@@ -140,7 +140,7 @@
           <input id="rand-bg" type="checkbox">
           <span>RANDOM BACKGROUND</span>
         </label>
-        <p class="note">Pick a swatch, or turn on random to give each cross and each dot its own color from this space. The background gets one color from the space.</p>
+        <p class="note">Pick a swatch, or turn on random. Seed then cycles each cross and each dot through this frame, one step per cell. RE-ROLL moves the cycle. The background takes the color at the seed.</p>
         <div id="swatches" class="swatches"></div>
         <input id="color-cross" type="hidden" value="#1c1b1f">
         <input id="color-dot" type="hidden" value="#0a090a">
@@ -155,7 +155,7 @@
       </aside>
     </div>
   </main>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
   <script>
     (function () {
       if (document.querySelector("#swatches button")) return;

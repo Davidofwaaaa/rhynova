@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rhynova</title>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <main class="sheet">
@@ -131,7 +131,7 @@
         <p class="note">Pick a space, pick crosses, dots, or background, then pick a swatch.</p>
         <div id="swatches" class="swatches"></div>
         <input id="color-cross" type="hidden" value="#1c1b1f">
-        <input id="color-dot" type="hidden" value="#090a0b">
+        <input id="color-dot" type="hidden" value="#0a090a">
         <input id="color-bg" type="hidden" value="#fcfafc">
 
         <h2 class="section">EXPORT</h2>
@@ -143,14 +143,15 @@
       </aside>
     </div>
   </main>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
   <script>
     (function () {
       if (document.querySelector("#swatches button")) return;
       var rows = [
-        ["#090a0b", "#131313"],
-        ["#0a0909", "#0a0a09", "#090a0a", "#141212", "#1a1617", "#1f1b1b", "#1c1b1f", "#150a0b", "#1b090a", "#22090a", "#220917"],
-        ["#f7f7f7", "#fcfafa", "#fcfafc", "#f7f5f5", "#f2f0f0", "#edebeb", "#edebed"]
+        ["#0a090a", "#0a090a", "#0a090a", "#09090a", "#090a0a", "#090a0a", "#090a0a", "#090a09", "#0a0a09", "#0a0a09", "#0a0a09", "#0a0909"],
+        ["#141214", "#141214", "#131214", "#121214", "#121314", "#121414", "#121414", "#121413", "#131412", "#141412", "#141312", "#141212"],
+        ["#1a1618", "#19161a", "#18161a", "#16171a", "#16181a", "#16191a", "#161a18", "#161a17", "#181a16", "#191a16", "#1a1816", "#1a1617"],
+        ["#1f1b1d", "#1e1b1f", "#1c1b1f", "#1b1b1f", "#1b1d1f", "#1b1e1f", "#1b1f1d", "#1b1f1b", "#1c1f1b", "#1e1f1b", "#1f1d1b", "#1f1b1b"]
       ];
       var box = document.getElementById("swatches");
       var target = "cross";

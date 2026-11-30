@@ -153,6 +153,36 @@ label.file {
 button:disabled,
 label.file:disabled { opacity: 0.35; }
 
+.modes button i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 6px;
+  border: 1px solid var(--line);
+  vertical-align: -1px;
+}
+
+.swatches { margin-top: 8px; }
+
+.swatches > div {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1px;
+  margin-top: 1px;
+}
+
+.swatches button {
+  height: 16px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0;
+}
+
+.swatches button[aria-pressed="true"] {
+  outline: 1px solid var(--line);
+  outline-offset: 1px;
+}
+
 .field-row {
   display: flex;
   justify-content: space-between;

@@ -14,6 +14,27 @@
   var readout = document.getElementById("readout");
   var cellNote = document.getElementById("cell-note");
   var aspect = "1:1";
+  var LATENT = {
+    dark: [
+      ["#090a0b", "#131313"],
+      ["#0a0909", "#0a0a09", "#0a0a09", "#0a0a09", "#090a09", "#090a0a", "#090a0a", "#090a0a", "#09090a", "#0a090a", "#0a090a", "#0a090a"],
+      ["#141212", "#141312", "#141412", "#131412", "#121413", "#121414", "#121414", "#121314", "#121214", "#131214", "#141214", "#141214"],
+      ["#1a1617", "#1a1816", "#191a16", "#181a16", "#161a17", "#161a18", "#16191a", "#16181a", "#16171a", "#18161a", "#19161a", "#1a1618"],
+      ["#1f1b1b", "#1f1d1b", "#1e1f1b", "#1c1f1b", "#1b1f1b", "#1b1f1d", "#1b1e1f", "#1b1d1f", "#1b1b1f", "#1c1b1f", "#1e1b1f", "#1f1b1d"],
+      ["#150a0b", "#15100b", "#15160b", "#0f160b", "#09160b", "#091611", "#091617", "#091017", "#090a17", "#0f0a17", "#150a17", "#150a11"],
+      ["#1b090a", "#1b130a", "#1b1c0a", "#121c0a", "#081c0a", "#081c14", "#081c1d", "#08131d", "#08091d", "#12091d", "#1b091d", "#1b0914"],
+      ["#22090a", "#22160a", "#22220a", "#15220a", "#08220a", "#082217", "#082223", "#081623", "#080923", "#150923", "#220923", "#220917"]
+    ],
+    light: [
+      ["#f7f7f7"],
+      ["#fcfafa", "#fcfcfa", "#fcfcfa", "#fcfcfa", "#fafcfa", "#fafcfc", "#fafcfc", "#fafcfc", "#fafafc", "#fcfafc", "#fcfafc", "#fcfafc"],
+      ["#f7f5f5", "#f7f6f5", "#f7f7f5", "#f6f7f5", "#f5f7f6", "#f5f7f7", "#f5f7f7", "#f5f6f7", "#f5f5f7", "#f6f5f7", "#f7f5f7", "#f7f5f7"],
+      ["#f2f0f0", "#f2f1f0", "#f2f2f0", "#f1f2f0", "#f0f2f0", "#f0f2f1", "#f0f2f2", "#f0f1f2", "#f0f0f2", "#f1f0f2", "#f2f0f2", "#f2f0f1"],
+      ["#edebeb", "#edeceb", "#ededeb", "#ebedeb", "#ebedeb", "#ebedec", "#ebeded", "#ebeced", "#ebebed", "#ebebed", "#edebed", "#edebed"]
+    ]
+  };
+  var space = "dark";
+  var colorTarget = "cross";
   var mode = "single";
   var photo = null;
   var playing = false;
@@ -366,7 +387,41 @@
     readout.textContent = aspect + "  ·  " + s.vp.w + "×" + s.vp.h + "  ·  CELL " + drawn.lay.cell;
     cellNote.textContent = "Fits the frame. Max " + s.cap + " px before the grid would leave the viewport.";
     document.getElementById("export-png-image").disabled = !photo;
+    paintSwatches();
     return { s: s, drawn: drawn };
+  }
+
+  function colorInput(target) {
+    if (target === "cross") return "color-cross";
+    if (target === "dot") return "color-dot";
+    return "color-bg";
+  }
+
+  function paintSwatches() {
+    var box = document.getElementById("swatches");
+    var current = document.getElementById(colorInput(colorTarget)).value.toLowerCase();
+    box.innerHTML = "";
+    LATENT[space].forEach(function (row) {
+      var line = document.createElement("div");
+      row.forEach(function (hex) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.style.background = hex;
+        b.title = hex;
+        b.setAttribute("aria-label", (space === "light" ? "Light " : "Dark ") + hex);
+        if (hex === current) b.setAttribute("aria-pressed", "true");
+        b.addEventListener("click", function () {
+          document.getElementById(colorInput(colorTarget)).value = hex;
+          scrubbing = false;
+          render();
+        });
+        line.appendChild(b);
+      });
+      box.appendChild(line);
+    });
+    ["cross", "dot", "paper"].forEach(function (key) {
+      document.getElementById("chip-" + key).style.background = document.getElementById(colorInput(key)).value;
+    });
   }
 
   function applyAspect(kind) {
@@ -431,6 +486,27 @@
     document.getElementById(id).addEventListener("change", function () { scrubbing = false; render(); });
   });
 
+  document.getElementById("space-light").addEventListener("click", function () {
+    space = "light";
+    document.getElementById("space-light").setAttribute("aria-pressed", "true");
+    document.getElementById("space-dark").setAttribute("aria-pressed", "false");
+    paintSwatches();
+  });
+  document.getElementById("space-dark").addEventListener("click", function () {
+    space = "dark";
+    document.getElementById("space-light").setAttribute("aria-pressed", "false");
+    document.getElementById("space-dark").setAttribute("aria-pressed", "true");
+    paintSwatches();
+  });
+  document.querySelectorAll("#latent-target button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      colorTarget = btn.getAttribute("data-target");
+      document.querySelectorAll("#latent-target button").forEach(function (other) {
+        other.setAttribute("aria-pressed", other === btn ? "true" : "false");
+      });
+      paintSwatches();
+    });
+  });
   document.getElementById("mode-single").addEventListener("click", function () { setMode("single"); });
   document.getElementById("mode-repeat").addEventListener("click", function () { setMode("repeat"); });
   document.querySelectorAll("[data-aspect]").forEach(function (btn) {

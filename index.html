@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rhynova</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <main class="sheet">
@@ -128,6 +128,7 @@
           <button type="button" data-target="dot">DOTS <i id="chip-dot"></i></button>
           <button type="button" data-target="paper">BACKGROUND <i id="chip-paper"></i></button>
         </div>
+        <p class="note">Pick a space, pick crosses, dots, or background, then pick a swatch.</p>
         <div id="swatches" class="swatches"></div>
         <input id="color-cross" type="hidden" value="#1c1b1f">
         <input id="color-dot" type="hidden" value="#090a0b">
@@ -142,6 +143,43 @@
       </aside>
     </div>
   </main>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
+  <script>
+    (function () {
+      if (document.querySelector("#swatches button")) return;
+      var rows = [
+        ["#090a0b", "#131313"],
+        ["#0a0909", "#0a0a09", "#090a0a", "#141212", "#1a1617", "#1f1b1b", "#1c1b1f", "#150a0b", "#1b090a", "#22090a", "#220917"],
+        ["#f7f7f7", "#fcfafa", "#fcfafc", "#f7f5f5", "#f2f0f0", "#edebeb", "#edebed"]
+      ];
+      var box = document.getElementById("swatches");
+      var target = "cross";
+      document.querySelectorAll("#latent-target button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          target = btn.getAttribute("data-target");
+          document.querySelectorAll("#latent-target button").forEach(function (other) {
+            other.setAttribute("aria-pressed", other === btn ? "true" : "false");
+          });
+        });
+      });
+      rows.forEach(function (row) {
+        var line = document.createElement("div");
+        row.forEach(function (hex) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.title = hex;
+          b.style.background = hex;
+          b.addEventListener("click", function () {
+            var id = target === "dot" ? "color-dot" : target === "paper" ? "color-bg" : "color-cross";
+            var input = document.getElementById(id);
+            input.value = hex;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          });
+          line.appendChild(b);
+        });
+        box.appendChild(line);
+      });
+    })();
+  </script>
 </body>
 </html>

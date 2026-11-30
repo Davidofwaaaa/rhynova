@@ -172,9 +172,9 @@ label.file:disabled { opacity: 0.35; }
 }
 
 .swatches button {
-  height: 16px;
+  height: 22px;
   padding: 0;
-  border: 1px solid transparent;
+  border: 1px solid #111;
   border-radius: 0;
 }
 
